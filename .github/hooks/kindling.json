@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hooks": {
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "command": "node /Users/joelmasson/Sites/kindling/scripts/signal.mjs working copilot >/dev/null 2>&1; printf '{}'",
+        "timeoutSec": 5
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "command": "node /Users/joelmasson/Sites/kindling/scripts/signal.mjs idle copilot >/dev/null 2>&1; printf '{}'",
+        "timeoutSec": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "command": "node /Users/joelmasson/Sites/kindling/scripts/signal.mjs offline copilot >/dev/null 2>&1; printf '{}'",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

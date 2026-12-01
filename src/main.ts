@@ -44,7 +44,7 @@ const server = createServer((req, res) => {
 app.whenReady().then(() => {
   if (isMac) app.dock?.hide();
   const area = screen.getPrimaryDisplay().workArea;
-  win = new BrowserWindow({...overlaySize,...overlayPosition(area,area,overlaySize),transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,focusable:false,show:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win = new BrowserWindow({...overlaySize,...overlayPosition(area,area,overlaySize,isMac ? 'window' : undefined),transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,focusable:false,show:false,paintWhenInitiallyHidden:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
   win.setIgnoreMouseEvents(true);
   win.loadFile(join(app.getAppPath(),'src','overlay.html'));
   server.on('error', error => { console.error(error); app.quit(); });
@@ -54,7 +54,7 @@ app.whenReady().then(() => {
     stopEditorAnchor = watchEditorAnchor(join(app.getAppPath(), 'dist', 'kindling-codex-ax'), (anchor, anchorKind, composerTop) => {
       if (win.isDestroyed()) return;
       const workArea = (anchor ? screen.getDisplayMatching(anchor) : screen.getPrimaryDisplay()).workArea;
-      const { x, y } = overlayPosition(anchor ?? workArea, workArea, overlaySize, anchorKind, composerTop);
+      const { x, y } = overlayPosition(anchor ?? workArea, workArea, overlaySize, anchorKind ?? 'window', composerTop);
       const [currentX, currentY] = win.getPosition();
       if (x !== currentX || y !== currentY) win.setPosition(x, y);
     });

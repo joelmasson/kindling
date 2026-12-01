@@ -216,20 +216,33 @@ struct ComposerDiagnostic: Encodable {
 
 struct Geometry: Encodable {
     let window: Rectangle?
+    let agentsWindow: Bool
     let sidebar: Rectangle?
-    let composerTop: CGFloat?
+    let editor: Rectangle?
+    let composer: Rectangle?
     let workbenchComposer: Rectangle?
 
     init(_ rows: [Element]) {
+        agentsWindow = isAgentsWindow(agentsWindowMarkers(rows))
         guard let root = rows.first, root.visibility == "in-window", let bounds = root.bounds else {
             window = nil
             sidebar = nil
-            composerTop = nil
+            editor = nil
+            composer = nil
             workbenchComposer = nil
             return
         }
         window = bounds
         let windowFrame = bounds.rect
+        let editorFrames = rows.compactMap { row -> CGRect? in
+            guard row.identifier == "workbench.parts.editor", row.visibility == "in-window",
+                  let rect = row.bounds?.rect, windowFrame.contains(rect) else { return nil }
+            return rect
+        }
+        let uniqueEditorFrames = editorFrames.first.flatMap { first in
+            editorFrames.allSatisfy { $0 == first } ? Rectangle(first) : nil
+        }
+        editor = uniqueEditorFrames
         let workbenchInputs = rows.compactMap { row -> Rectangle? in
             guard row.isWorkbenchComposer == true, row.visibility == "in-window",
                   let bounds = row.bounds, windowFrame.contains(bounds.rect) else { return nil }
@@ -264,8 +277,16 @@ struct Geometry: Encodable {
                 input.bounds.width >= sidebarBounds.width * 0.8 &&
                 input.bounds.rect.maxY >= sidebarBounds.rect.midY
         }
-        composerTop = composers.count == 1 ? composers[0].bounds.y : nil
+        composer = composers.count == 1 ? composers[0].bounds : nil
     }
+}
+
+func agentsWindowMarkers(_ rows: [Element]) -> Set<String> {
+    Set(rows.filter { $0.visibility == "in-window" }.flatMap { $0.agentsLabels ?? [] })
+}
+
+func isAgentsWindow(_ markers: Set<String>) -> Bool {
+    markers.contains("sessions.html") || (markers.contains("New Session") && markers.contains("Automations"))
 }
 
 struct AgentsWindowDiagnostic: Encodable {
@@ -304,7 +325,7 @@ encoder.outputFormatting = watch ? [.sortedKeys] : [.prettyPrinted, .sortedKeys]
 var previous: Data?
 var previousStatus: String?
 repeat {
-    let result = snapshot(enableRendererAX: enableRendererAX, includeInputs: geometryOnly || composerDiagnostic, inspectAgentsWindow: agentsWindowDiagnostic)
+    let result = snapshot(enableRendererAX: enableRendererAX, includeInputs: geometryOnly || composerDiagnostic, inspectAgentsWindow: geometryOnly || agentsWindowDiagnostic)
     if !geometryOnly && !composerDiagnostic && !agentsWindowDiagnostic && result.status != previousStatus {
         report(result.status)
         previousStatus = result.status
@@ -315,9 +336,8 @@ repeat {
     } else if composerDiagnostic {
         data = try encoder.encode(ComposerDiagnostic(result.rows))
     } else if agentsWindowDiagnostic {
-        let markers = Set(result.rows.filter { $0.visibility == "in-window" }.flatMap { $0.agentsLabels ?? [] })
-        let detected = markers.contains("sessions.html") ||
-            (markers.contains("New Session") && markers.contains("Automations"))
+        let markers = agentsWindowMarkers(result.rows)
+        let detected = isAgentsWindow(markers)
         data = try encoder.encode(AgentsWindowDiagnostic(window: detected ? "agents" : "unknown", markers: markers.sorted()))
     } else {
         data = try encoder.encode(result.rows)

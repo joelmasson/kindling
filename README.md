@@ -2,22 +2,28 @@
 A Clippy-like campfire for idle coding agents. Ten-day hackathon prototype.
 
 ## Run
-Requires Node.js 22+ and a graphical desktop. Run `npm install`, then `npm start`. Quit with Ctrl+C in the launching terminal. By default the overlay sits near the bottom-right of the primary display.
+Requires Node.js 22+ and a graphical desktop. Run `npm install`, then `npm start`. Quit with Ctrl+C in the launching terminal. On macOS, the default placement estimates the right sidebar divider. Other platforms use the bottom-right of the display.
 
 On macOS, the overlay appears only when the agent is idle and Visual Studio Code or VS Code Insiders is in the foreground. Switching apps hides it. Returning to a supported editor restores it if the agent is still idle. Kindling hides its Dock icon and shows the overlay without taking keyboard focus.
 
 Kindling uses the macOS system script runner to subscribe to AppKit workspace activation notifications. This requires no Accessibility or Screen Recording permissions. On other platforms, visibility follows agent activity.
 
+## Llama and campfire
+
+The transparent, click-through overlay shows a pixel-art llama beside a campfire. The nine-frame idle loop plays at 6 frames per second and pauses whenever the overlay is hidden. With reduced motion enabled, it displays a still frame.
+
+The original GIF and the transparent PNG sprite strip are in `assets/llama/`. The strip contains nine 122 × 120 px frames in playback order, resized using nearest-neighbour sampling.
+
 ## Experimental macOS positioning
 
 With Xcode Command Line Tools installed, run `npm run build:macos-geometry`, then restart Kindling with `npm start`. If macOS denies Accessibility access, grant it to the launching terminal or the helper at `dist/kindling-codex-ax` in **System Settings → Privacy & Security → Accessibility**, then restart Kindling. Screen Recording permission is unnecessary.
 
-When the native helper finds one matching sidebar webview and one likely composer, the overlay follows the top edge of the input as it grows and shrinks. The helper checks geometry about every 750 ms. If the composer is missing or ambiguous, the overlay uses the fixed sidebar offset. It falls back to the focused VS Code window, then to the primary display if window geometry is unavailable. The match is based on the Accessibility layout, so another editor webview can match it. The helper reports only rectangles and leaves the existing visibility rules in effect. To disable the experiment, remove the compiled helper and restart Kindling.
+When the native helper detects a right-docked chat sidebar, the overlay sits just to its left near the bottom of the VS Code window. The placement uses the editor’s right edge and the window bottom, so it stays put when you switch between Codex and VS Code Chat in the same sidebar. For a left-docked sidebar, the overlay follows the chat input as it grows or shrinks. The helper requests VS Code renderer accessibility and checks geometry about every 750 ms. For the left-docked placement, Kindling keeps the last measured input position while the editor stays in place if a reading loses the input or its bottom edge shifts during scrolling. If there is no such measurement, Kindling uses a fixed offset from the bottom of the sidebar. In the dedicated VS Code Agents window, Kindling places the overlay just above the right side of the chat input. It uses the window’s lower-right corner if the input bounds are unavailable. In the regular editor, when only a recognized workbench chat input is available, the overlay sits above it. When chat geometry is unavailable, Kindling estimates the divider at 76% of the VS Code window width, or of the primary display width if the window bounds are unavailable. The match is based on the Accessibility layout, so another editor webview can match it. The helper reports only rectangles and leaves the existing visibility rules in effect. To disable the experiment, remove the compiled helper and restart Kindling.
 
 ## Codex activity
 Kindling checks `~/.codex/sessions/` recursively about once a second. It reads each session's existing JSONL records once to establish its state, then reads appended records and discovers new session files automatically. This uses the lifecycle events observed in the Codex VS Code extension on macOS. No Codex hook configuration is needed.
 
-The robot hides on `task_started` and can appear once all tracked sessions have finished. Both `task_complete` and `turn_aborted` end a task. If Codex exits without recording a terminal event, that session can still appear busy. Kindling reads the logs locally and retains only activity and file tracking metadata. It does not store, transmit, or log prompt, code, or conversation content.
+The overlay hides on `task_started` and can appear once all tracked sessions have finished. Both `task_complete` and `turn_aborted` end a task. If Codex exits without recording a terminal event, that session can still appear busy. Kindling reads the logs locally and retains only activity and file tracking metadata. It does not store, transmit, or log prompt, code, or conversation content.
 
 ## Copilot Chat
 
@@ -34,11 +40,11 @@ npm run signal -- working
 npm run signal -- offline
 ```
 
-`idle` makes the robot eligible to appear under the same foreground rule. `working` and `offline` hide it. A later Codex lifecycle event can update the activity state again. The loopback endpoint accepts fixed state names and a custom header. Other local processes can also send these signals.
+`idle` makes the overlay eligible to appear under the same foreground rule. `working` and `offline` hide it. A later Codex lifecycle event can update the activity state again. The loopback endpoint accepts fixed state names and a custom header. Other local processes can also send these signals.
 
 For Claude Code hooks, use the absolute path to `scripts/signal.mjs`. Map SessionStart and Stop to `idle`, UserPromptSubmit to `working`, and SessionEnd to `offline`. Merge the hooks into existing settings. Kindling does not edit agent settings automatically.
 
 ## Test
-`npm test` builds the app and tests the combined visibility rules, Codex session detection with temporary JSONL files, and manual signals with a local mock receiver. To check live macOS behavior, send `idle` with VS Code in the foreground, switch to another app, and switch back. The robot should appear, hide, and reappear without taking keyboard focus.
+`npm test` builds the app and tests the combined visibility rules, Codex session detection with temporary JSONL files, and manual signals with a local mock receiver. To check live macOS behavior, send `idle` with VS Code in the foreground, switch to another app, and switch back. The llama and campfire should appear, hide, and reappear without taking keyboard focus.
 
 See the [macOS chat panel feasibility notes](docs/chat-panel-feasibility.md) for the standalone Accessibility probe and its test procedure.

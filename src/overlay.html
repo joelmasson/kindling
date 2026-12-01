@@ -1,1 +1,41 @@
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:transparent;overflow:hidden}svg{width:160px;height:120px}.robot{animation:breathe 1.5s infinite alternate ease-in-out}@keyframes breathe{from{transform:translateY(0)}to{transform:translateY(-4px)}}.flame{transform-origin:112px 91px;animation:flicker .7s infinite alternate ease-in-out}@keyframes flicker{from{transform:scale(.85,1.05)}to{transform:scale(1.08,.88)}}@media(prefers-reduced-motion:reduce){.robot,.flame{animation:none}}</style></head><body><svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="104" rx="65" ry="8" fill="#111" opacity=".2"/><g class="robot"><rect x="27" y="56" width="40" height="38" rx="12" fill="#9d8a71"/><rect x="19" y="25" width="53" height="38" rx="12" fill="#ddd0b4"/><rect x="26" y="32" width="39" height="23" rx="6" fill="#30383b"/><circle cx="39" cy="43" r="3" fill="#ffdb87"/><circle cx="54" cy="43" r="3" fill="#ffdb87"/><path d="M59 68l23 10M57 78l23 8M39 91l24 9" stroke="#c5b59a" stroke-width="8" stroke-linecap="round"/></g><path d="M93 99l36 -10m-36 0l36 10" stroke="#805333" stroke-width="7" stroke-linecap="round"/><g class="flame"><path d="M111 91Q87 89 98 67Q100 79 108 64Q118 52 114 43Q140 72 128 86Q122 93 111 91" fill="#f38b35"/><path d="M113 89Q101 85 112 70Q128 85 113 89" fill="#ffdc82"/></g></svg></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'">
+  <title>Kindling</title>
+  <style>
+    body {
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .llama {
+      width: 122px;
+      height: 120px;
+      margin-inline: auto;
+      background: url("../assets/llama/idle.png") no-repeat;
+      image-rendering: pixelated;
+      animation: idle 1.5s steps(9, end) infinite paused;
+    }
+
+    .llama.playing {
+      animation-play-state: running;
+    }
+
+    @keyframes idle {
+      from { background-position: 0 0; }
+      to { background-position: -1098px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .llama.playing { animation-play-state: paused; }
+    }
+  </style>
+  <script src="overlay.js" defer></script>
+</head>
+<body>
+  <div class="llama" role="img" aria-label="A pixel-art llama beside a campfire"></div>
+</body>
+</html>

@@ -180,7 +180,14 @@ func snapshot(enableRendererAX: Bool, includeInputs: Bool, inspectAgentsWindow: 
           CFGetTypeID(focused) == AXUIElementGetTypeID() else {
         return ([], "VS Code did not expose a focused Accessibility window.")
     }
-    let (rows, truncated) = inspectWindow(focused as! AXUIElement, includeInputs: includeInputs, inspectAgentsWindow: inspectAgentsWindow)
+    let window = focused as! AXUIElement
+    let role = attribute(window, kAXRoleAttribute) as? String
+    let subrole = attribute(window, kAXSubroleAttribute) as? String
+    if role == "AXSheet" || subrole == "AXDialog" || subrole == "AXSystemDialog" ||
+        attribute(window, kAXModalAttribute) as? Bool == true {
+        return ([], "Waiting for the focused dialog to close.")
+    }
+    let (rows, truncated) = inspectWindow(window, includeInputs: includeInputs, inspectAgentsWindow: inspectAgentsWindow)
     let roles = Set(rows.map(\.role)).sorted().joined(separator: ", ")
     let candidates = rows.filter { $0.differsFromWindow == true }.count
     let matches = rows.filter { $0.identifier.map(codexIDs.contains) == true }.count
@@ -224,7 +231,13 @@ struct Geometry: Encodable {
 
     init(_ rows: [Element]) {
         agentsWindow = isAgentsWindow(agentsWindowMarkers(rows))
-        guard let root = rows.first, root.visibility == "in-window", let bounds = root.bounds else {
+        // A native alert can be reported as a focused AXWindow. Require evidence
+        // of the VS Code renderer before using its frame to position the overlay.
+        guard let root = rows.first, root.visibility == "in-window", let bounds = root.bounds,
+              rows.contains(where: { row in
+                  row.visibility == "in-window" &&
+                      (row.role == "AXWebArea" || row.identifier.map(layoutIDs.contains) == true)
+              }) else {
             window = nil
             sidebar = nil
             editor = nil

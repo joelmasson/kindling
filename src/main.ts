@@ -5,16 +5,29 @@ import { watchCodexActivity } from './adapters/codex.js';
 import { watchForegroundApplication } from './platform/macos.js';
 import { watchEditorAnchor } from './platform/macos-geometry.js';
 import { overlayPosition } from './overlay-position.js';
-import { createOverlayVisibility } from './visibility.js';
+import { createOverlayVisibility, type Scene } from './visibility.js';
 let win: BrowserWindow;
 let stopWatching: (() => void) | undefined;
 let stopForegroundMonitor: (() => void) | undefined;
 let stopEditorAnchor: (() => void) | undefined;
 const isMac = process.platform === 'darwin';
 const overlaySize = { width: 160, height: 120 };
-const visibility = createOverlayVisibility(isMac, visible => {
-  if (win.isDestroyed()) return;
-  if (visible) win.showInactive(); else win.hide();
+let scene: Scene | null = null;
+let overlayLoaded = false;
+
+function renderScene() {
+  if (!overlayLoaded || win.isDestroyed()) return;
+  win.webContents.send('kindling:scene', scene);
+  if (scene) {
+    if (!win.isVisible()) win.showInactive();
+  } else {
+    win.hide();
+  }
+}
+
+const visibility = createOverlayVisibility(isMac, next => {
+  scene = next;
+  renderScene();
 });
 const port = 47831;
 type Activity = Parameters<typeof visibility.setActivity>[0];
@@ -44,8 +57,13 @@ const server = createServer((req, res) => {
 app.whenReady().then(() => {
   if (isMac) app.dock?.hide();
   const area = screen.getPrimaryDisplay().workArea;
-  win = new BrowserWindow({...overlaySize,...overlayPosition(area,area,overlaySize,isMac ? 'window' : undefined),transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,focusable:false,show:false,paintWhenInitiallyHidden:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win = new BrowserWindow({...overlaySize,...overlayPosition(area,area,overlaySize,isMac ? 'window' : undefined),transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,focusable:false,show:false,paintWhenInitiallyHidden:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,preload:join(app.getAppPath(),'src','overlay-preload.cjs')}});
   win.setIgnoreMouseEvents(true);
+  win.webContents.once('did-finish-load', () => {
+    overlayLoaded = true;
+    visibility.start();
+    renderScene();
+  });
   win.loadFile(join(app.getAppPath(),'src','overlay.html'));
   server.on('error', error => { console.error(error); app.quit(); });
   server.listen(port,'127.0.0.1');
@@ -65,6 +83,7 @@ app.whenReady().then(() => {
   });
 });
 app.on('before-quit',()=>{
+  visibility.stop();
   stopEditorAnchor?.();
   stopForegroundMonitor?.();
   stopWatching?.();

@@ -16,6 +16,7 @@ test('keeps the docked composer anchor through scrolling and follows actual inpu
   const snapshots = [
     { window, sidebar, composer },
     { window, sidebar, composer: { ...composer, y: 720, height: 198 } },
+    {},
     { window, sidebar, composer: { ...composer, y: 650, height: 198 } },
     { window, sidebar },
     { window },

@@ -30,6 +30,8 @@ export function watchEditorAnchor(
       return;
     }
     const window = rectangle(snapshot?.window);
+    // Dialogs and temporary focus changes can leave the probe without editor geometry.
+    if (!window) return;
     const sidebar = window && rectangle(snapshot?.sidebar);
     const editor = window && rectangle(snapshot?.editor);
     const workbenchComposer = window && rectangle(snapshot?.workbenchComposer);

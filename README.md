@@ -4,15 +4,17 @@ A Clippy-like campfire for idle coding agents. Ten-day hackathon prototype.
 ## Run
 Requires Node.js 22+ and a graphical desktop. Run `npm install`, then `npm start`. Quit with Ctrl+C in the launching terminal. On macOS, the default placement estimates the right sidebar divider. Other platforms use the bottom-right of the display.
 
-On macOS, the overlay appears only when the agent is idle and Visual Studio Code or VS Code Insiders is in the foreground. Switching apps hides it. Returning to a supported editor restores it if the agent is still idle. Kindling hides its Dock icon and shows the overlay without taking keyboard focus.
+On macOS, the overlay appears in Visual Studio Code or VS Code Insiders. Switching apps hides it. Returning to a supported editor restores the current animation if one is active. Kindling hides its Dock icon and shows the overlay without taking keyboard focus.
 
 Kindling uses the macOS system script runner to subscribe to AppKit workspace activation notifications. This requires no Accessibility or Screen Recording permissions. On other platforms, visibility follows agent activity.
 
 ## Llama and campfire
 
-The transparent, click-through overlay shows a pixel-art llama beside a campfire. The nine-frame idle loop plays at 6 frames per second and pauses whenever the overlay is hidden. With reduced motion enabled, it displays a still frame.
+The transparent, click-through overlay shows a pixel-art llama beside a campfire. The nine-frame idle GIF plays at approximately 6 frames per second. Kindling unloads the current GIF when the overlay is hidden and starts the current sequence again when the overlay reappears. With reduced motion enabled, it displays a still frame.
 
-The original GIF and the transparent PNG sprite strip are in `assets/llama/`. The strip contains nine 122 × 120 px frames in playback order, resized using nearest-neighbour sampling.
+The llama walks in and sits by the fire at launch. It puts on glasses when a task starts, reads a book while the agent works, and puts the book away when the agent returns to idle. The typing sequence marks task start and uses no keyboard monitoring. The artwork is stored as transparent animated GIFs that the overlay plays directly.
+
+The 122 × 120 px GIFs are in `assets/llama/`: `startup.gif`, `idle.gif`, `typing.gif`, `working.gif`, and `complete.gif`. The original `source.gif` and the idle sprite strip are in the same directory.
 
 ## Experimental macOS positioning
 
@@ -23,13 +25,13 @@ When the native helper detects a right-docked chat sidebar, the overlay sits jus
 ## Codex activity
 Kindling checks `~/.codex/sessions/` recursively about once a second. It reads each session's existing JSONL records once to establish its state, then reads appended records and discovers new session files automatically. This uses the lifecycle events observed in the Codex VS Code extension on macOS. No Codex hook configuration is needed.
 
-The overlay hides on `task_started` and can appear once all tracked sessions have finished. Both `task_complete` and `turn_aborted` end a task. If Codex exits without recording a terminal event, that session can still appear busy. Kindling reads the logs locally and retains only activity and file tracking metadata. It does not store, transmit, or log prompt, code, or conversation content.
+The overlay starts its typing and working sequences on `task_started` and plays the completion sequence once all tracked sessions return to idle. Both `task_complete` and `turn_aborted` end a task. If Codex exits without recording a terminal event, that session can still appear busy. Kindling reads the logs locally and retains only activity and file tracking metadata. It does not store, transmit, or log prompt, code, or conversation content.
 
 ## Copilot Chat
 
 In VS Code’s Chat view or Agents window, choose **Copilot** as the session target for this workspace. The repository hook at `.github/hooks/kindling.json` sends working and idle signals on prompt submission and agent stop, and clears the Copilot state on session end. It assumes the hook runs locally, Node.js is available, and the script path points at your Kindling checkout. The workspace must trust repository hooks. See the [VS Code Copilot hook setup](https://code.visualstudio.com/docs/agent-customization/hooks).
 
-Kindling tracks one Copilot activity state alongside the Codex watcher. Either can keep the overlay hidden while working. With experimental macOS positioning enabled, Kindling can use a recognized VS Code workbench chat input when the Codex sidebar is absent. The hook sends fixed activity states and the helper uses the composer’s geometry.
+Kindling tracks one Copilot activity state alongside the Codex watcher. Either can keep the overlay in the working state. With experimental macOS positioning enabled, Kindling can use a recognized VS Code workbench chat input when the Codex sidebar is absent. The hook sends fixed activity states and the helper uses the composer’s geometry.
 
 ## Manual signals
 The local HTTP signals remain available for testing. Run these in another terminal while Kindling is running:
@@ -40,7 +42,7 @@ npm run signal -- working
 npm run signal -- offline
 ```
 
-`idle` makes the overlay eligible to appear under the same foreground rule. `working` and `offline` hide it. A later Codex lifecycle event can update the activity state again. The loopback endpoint accepts fixed state names and a custom header. Other local processes can also send these signals.
+`idle` starts the idle countdown, `working` starts the typing and working sequences, and `offline` hides the overlay. A later Codex lifecycle event can update the activity state again. The loopback endpoint accepts fixed state names and a custom header. Other local processes can also send these signals.
 
 For Claude Code hooks, use the absolute path to `scripts/signal.mjs`. Map SessionStart and Stop to `idle`, UserPromptSubmit to `working`, and SessionEnd to `offline`. Merge the hooks into existing settings. Kindling does not edit agent settings automatically.
 

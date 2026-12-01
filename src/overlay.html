@@ -15,27 +15,28 @@
       width: 122px;
       height: 120px;
       margin-inline: auto;
-      background: url("../assets/llama/idle.png") no-repeat;
       image-rendering: pixelated;
-      animation: idle 1.5s steps(9, end) infinite paused;
     }
 
-    .llama.playing {
-      animation-play-state: running;
+    .llama img {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
-    @keyframes idle {
-      from { background-position: 0 0; }
-      to { background-position: -1098px 0; }
+    .llama img:not([src]) {
+      visibility: hidden;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .llama.playing { animation-play-state: paused; }
+      .llama { background: url("../assets/llama/idle.png") no-repeat; }
     }
   </style>
   <script src="overlay.js" defer></script>
 </head>
 <body>
-  <div class="llama" role="img" aria-label="A pixel-art llama beside a campfire"></div>
+  <div class="llama" role="img" aria-label="A pixel-art llama beside a campfire">
+    <img alt="">
+  </div>
 </body>
 </html>

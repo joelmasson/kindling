@@ -41,3 +41,14 @@ test('plays startup, typing, working, completion and idle in order', t => {
   t.mock.timers.tick(300000);
   assert.deepEqual(seen.slice(-3), ['idle', 'typing', null]);
 });
+
+test('returns to idle after startup when no agent activity has arrived', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const seen = [];
+  const visibility = createOverlayVisibility(true, scene => seen.push(scene));
+
+  visibility.setForegroundApplication('com.microsoft.VSCode');
+  visibility.start();
+  t.mock.timers.tick(1500);
+  assert.deepEqual(seen, ['startup', 'idle']);
+});

@@ -1,7 +1,7 @@
 type Activity = 'idle' | 'working' | 'offline';
 export type Scene = 'startup' | 'idle' | 'typing' | 'working' | 'complete';
 
-const supportedApps = new Set(['com.microsoft.VSCode', 'com.microsoft.VSCodeInsiders']);
+const supportedApps = new Set(['com.microsoft.VSCode', 'com.microsoft.VSCodeInsiders', 'com.anthropic.claudecode']);
 
 export function createOverlayVisibility(requireSupportedApp: boolean, onChange: (scene: Scene | null) => void) {
   let activity: Activity = 'offline';
@@ -31,6 +31,7 @@ export function createOverlayVisibility(requireSupportedApp: boolean, onChange: 
       update();
       startupTimer = setTimeout(() => {
         startup = false;
+        if (scene === null) scene = 'idle';
         update();
       }, 1500);
     },
@@ -61,6 +62,11 @@ export function createOverlayVisibility(requireSupportedApp: boolean, onChange: 
     stop() {
       clearTimeout(startupTimer);
       clearTimeout(timer);
+      activity = 'offline';
+      scene = null;
+      startup = false;
+      visibleScene = null;
+      onChange(null);
     },
   };
 }

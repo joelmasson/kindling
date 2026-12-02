@@ -29,7 +29,7 @@ The overlay starts its typing and working sequences on `task_started` and plays 
 
 ## Copilot Chat
 
-In VS Code’s Chat view or Agents window, choose **Copilot** as the session target for this workspace. The repository hook at `.github/hooks/kindling.json` sends working and idle signals on prompt submission and agent stop, and clears the Copilot state on session end. It assumes the hook runs locally, Node.js is available, and the script path points at your Kindling checkout. The workspace must trust repository hooks. See the [VS Code Copilot hook setup](https://code.visualstudio.com/docs/agent-customization/hooks).
+In VS Code’s Chat view or Agents window, choose **Copilot** as the session target for this workspace. The repository hook at `.github/hooks/kindling.json` sends idle at session start, working on prompt submission, idle on agent stop, and offline at session end. It assumes the hook runs locally and Node.js is available. On macOS, the hook also searches the usual Homebrew Node locations, which might be missing from a GUI app's PATH. Hook failures are reported if Node or Kindling is unavailable. Start a new Copilot session after changing the hook, and ensure the workspace trusts repository hooks. See the [VS Code Copilot hook setup](https://code.visualstudio.com/docs/agent-customization/hooks).
 
 Kindling tracks one Copilot activity state alongside the Codex watcher. Either can keep the overlay in the working state. With experimental macOS positioning enabled, Kindling can use a recognized VS Code workbench chat input when the Codex sidebar is absent. The hook sends fixed activity states and the helper uses the composer’s geometry.
 

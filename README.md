@@ -16,6 +16,12 @@ The llama walks in and sits by the fire at launch. It puts on glasses when a tas
 
 The 122 × 120 px GIFs are in `assets/llama/`: `startup.gif`, `idle.gif`, `typing.gif`, `working.gif`, and `complete.gif`. The original `source.gif` and the idle sprite strip are in the same directory.
 
+## Public animation demo
+
+Run `npm install` and `npm run build:demo`, then publish the contents of `demo-dist/` to any static web host. No server, Electron, or agent integration is required at runtime, and the demo also works under a subpath. For a local preview, run `python3 -m http.server --directory demo-dist` and open `http://localhost:8000/`.
+
+Visitors can send a message in a mock agent window and watch the animation while a prewritten response is prepared. Clicking the llama shows example token usage, not the visitor's actual usage. The demo uses the same animation transitions as the desktop overlay; it does not connect to coding agents or send messages anywhere. Reduced-motion preferences show a still frame.
+
 ## Experimental macOS positioning
 
 With Xcode Command Line Tools installed, run `npm run build:macos-geometry`, then restart Kindling with `npm start`. If macOS denies Accessibility access, grant it to the launching terminal or the helper at `dist/kindling-codex-ax` in **System Settings → Privacy & Security → Accessibility**, then restart Kindling. Screen Recording permission is unnecessary.

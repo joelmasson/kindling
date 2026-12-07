@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet Kindling, a little campfire companion for coding agents.">
+  <meta name="theme-color" content="#161b19">
+  <title>Kindling — a little company for your coding agent</title>
+  <link rel="stylesheet" href="demo.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <a class="brand" href="./" aria-label="Kindling home"><span aria-hidden="true">✳</span> kindling</a>
+      <span class="badge">INTERACTIVE DEMO</span>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE COMPANY FOR YOUR CODE</p>
+      <h1 id="title">Good work deserves<br><em>a little warmth.</em></h1>
+      <p class="description">Meet your agent's campfire companion. Send a message in the mock agent window below, then tap the llama to see example token usage.</p>
+    </section>
+
+    <section class="demo" aria-label="Interactive animation demo">
+      <div class="demo-top">
+        <div><span class="dot"></span> KINDLING <span class="demo-divider">/</span> LIVE PREVIEW</div>
+        <span class="demo-label">SIMULATED AGENT WINDOW</span>
+      </div>
+      <div class="workspace">
+        <div class="editor" aria-hidden="true">
+          <div class="editor-bar"><span>◫ &nbsp; EXPLORER</span><span>···</span></div>
+          <div class="editor-file">⌄ &nbsp; MY PROJECT</div>
+          <div class="file-list">⌁ &nbsp; src<br>　 ◇ &nbsp; app.ts<br>　 ◇ &nbsp; styles.css<br>◇ &nbsp; README.md</div>
+          <div class="editor-tab">◇ &nbsp; app.ts <span>×</span></div>
+          <div class="code"><span>1</span> <b>const</b> greeting = <i>'Hello, world!'</i>;<br><span>2</span><br><span>3</span> <b>function</b> welcome() {<br><span>4</span> &nbsp; <b>return</b> greeting;<br><span>5</span> }</div>
+        </div>
+        <section class="chat" aria-label="Mock agent chat">
+          <div class="chat-header"><span>✳ &nbsp; Agent</span><span class="chat-header-icon" aria-hidden="true">＋ &nbsp; ···</span></div>
+          <div class="conversation" id="conversation" role="log" aria-label="Conversation" aria-live="polite">
+            <div class="welcome">
+              <span class="welcome-icon" aria-hidden="true">✳</span>
+              <strong>What can I help you with?</strong>
+              <p>Try sending a message to see Kindling in action.</p>
+            </div>
+          </div>
+          <div class="composer-area">
+            <div class="companion">
+              <div id="usage-bubble" class="usage-bubble" role="status" hidden>
+                <span>EXAMPLE USAGE</span>
+                <strong>57,700 tokens left</strong>
+                <small>42,300 of 100,000 tokens used. Simulated, not your actual usage.</small>
+              </div>
+              <button type="button" class="art" aria-label="Show example token usage" aria-expanded="false" aria-controls="usage-bubble">
+                <img alt="">
+              </button>
+            </div>
+            <div class="agent-status"><span class="status-dot"></span><span id="status" role="status">Getting ready…</span></div>
+            <form id="chat-form" class="composer">
+              <label class="sr-only" for="prompt">Message the mock agent</label>
+              <textarea id="prompt" name="prompt" rows="2" maxlength="1000" placeholder="Ask the agent anything…"></textarea>
+              <div class="composer-footer"><span>✳ &nbsp; Mock agent</span><button type="submit" disabled aria-label="Send message">↑</button></div>
+            </form>
+            <p class="disclaimer">Demo only. Replies are prewritten; nothing is sent to an AI.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer><span>MADE FOR THE MOMENTS IN BETWEEN</span><span>✳ &nbsp; KINDLING</span></footer>
+  </main>
+</body>
+</html>

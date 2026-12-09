@@ -20,6 +20,7 @@
       <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE COMPANY FOR YOUR CODE</p>
       <h1 id="title">Good work deserves<br><em>a little warmth.</em></h1>
       <p class="description">Meet your agent's campfire companion. Send a message in the mock agent window below, then tap the llama to see its usage message.</p>
+      <a class="install-link" href="#install">Run Kindling on your desktop ↓</a>
     </section>
 
     <section class="demo" aria-label="Interactive animation demo">
@@ -65,6 +66,20 @@
           </div>
         </section>
       </div>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <p class="eyebrow">BRING THE CAMPFIRE HOME</p>
+      <h2 id="install-title">Run the desktop app</h2>
+      <p>Kindling is an early prototype. There isn't an installer or packaged download yet, so run it from source. You'll need Git, <a href="https://nodejs.org/">Node.js 22 or newer</a>, and a graphical desktop.</p>
+      <p>In a terminal, download the source, install dependencies, and start Kindling:</p>
+      <pre><code>git clone https://github.com/joelmasson/kindling.git
+cd kindling
+npm install
+npm start</code></pre>
+      <p>Keep the terminal open while Kindling runs. Press Ctrl+C there to quit.</p>
+      <p>On macOS, Kindling appears over VS Code or VS Code Insiders. To position it near the chat input, see the <a href="https://github.com/joelmasson/kindling#experimental-macos-positioning">macOS positioning setup</a>. For Copilot activity, see the <a href="https://github.com/joelmasson/kindling#copilot-chat">Copilot hook setup</a>; the included hook applies to the Kindling workspace, not every project automatically.</p>
+      <a class="source-link" href="https://github.com/joelmasson/kindling">View source and full setup on GitHub ↗</a>
     </section>
 
     <footer><span>MADE FOR THE MOMENTS IN BETWEEN</span><span>✳ &nbsp; KINDLING</span></footer>

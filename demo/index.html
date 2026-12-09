@@ -19,7 +19,7 @@
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE COMPANY FOR YOUR CODE</p>
       <h1 id="title">Good work deserves<br><em>a little warmth.</em></h1>
-      <p class="description">Meet your agent's campfire companion. Send a message in the mock agent window below, then tap the llama to see example token usage.</p>
+      <p class="description">Meet your agent's campfire companion. Send a message in the mock agent window below, then tap the llama to see its usage message.</p>
     </section>
 
     <section class="demo" aria-label="Interactive animation demo">
@@ -45,18 +45,18 @@
             </div>
           </div>
           <div class="composer-area">
-            <div class="companion">
-              <div id="usage-bubble" class="usage-bubble" role="status" hidden>
-                <span>EXAMPLE USAGE</span>
-                <strong>57,700 tokens left</strong>
-                <small>42,300 of 100,000 tokens used. Simulated, not your actual usage.</small>
-              </div>
-              <button type="button" class="art" aria-label="Show example token usage" aria-expanded="false" aria-controls="usage-bubble">
-                <img alt="">
-              </button>
-            </div>
             <div class="agent-status"><span class="status-dot"></span><span id="status" role="status">Getting ready…</span></div>
             <form id="chat-form" class="composer">
+              <div class="companion">
+                <div id="usage-bubble" class="usage-bubble" role="status" hidden>
+                  <strong>Usage details aren't available</strong>
+                  <small>Kindling can't access your Copilot usage or account plan. Check GitHub Copilot for the latest details.</small>
+                  <button type="button" class="usage-close" aria-label="Close usage message">×</button>
+                </div>
+                <button type="button" class="art" aria-label="Show Copilot usage information" aria-expanded="false" aria-controls="usage-bubble">
+                  <img alt="">
+                </button>
+              </div>
               <label class="sr-only" for="prompt">Message the mock agent</label>
               <textarea id="prompt" name="prompt" rows="2" maxlength="1000" placeholder="Ask the agent anything…"></textarea>
               <div class="composer-footer"><span>✳ &nbsp; Mock agent</span><button type="submit" disabled aria-label="Send message">↑</button></div>

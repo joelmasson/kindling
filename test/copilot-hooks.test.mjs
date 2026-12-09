@@ -19,12 +19,23 @@ test('Copilot hooks send activity with a minimal macOS GUI PATH', {
     const requests = join(directory, 'requests.jsonl');
     await writeFile(preload, `
       const { appendFileSync } = require('node:fs');
-      global.fetch = async (url, options) => {
-        if (process.env.KINDLING_TEST_FAIL) throw new Error('test connection failure');
-        appendFileSync(process.env.KINDLING_TEST_REQUESTS, JSON.stringify({
-          url, method: options.method, source: options.headers['x-kindling-source']
-        }) + '\\n');
-        return { ok: true };
+      const { EventEmitter } = require('node:events');
+      const http = require('node:http');
+      delete global.fetch;
+      http.request = (url, options, callback) => {
+        const request = new EventEmitter();
+        request.setTimeout = () => request;
+        request.end = () => {
+          if (process.env.KINDLING_TEST_FAIL) {
+            request.emit('error', new Error('test connection failure'));
+            return;
+          }
+          appendFileSync(process.env.KINDLING_TEST_REQUESTS, JSON.stringify({
+            url: String(url), method: options.method, source: options.headers['x-kindling-source']
+          }) + '\\n');
+          callback({ statusCode: 204, resume() {} });
+        };
+        return request;
       };
     `);
     const config = JSON.parse(await readFile('.github/hooks/kindling.json', 'utf8'));

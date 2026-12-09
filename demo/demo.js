@@ -4,11 +4,11 @@ const image = document.querySelector('.art img');
 const status = document.querySelector('#status');
 const form = document.querySelector('#chat-form');
 const prompt = document.querySelector('#prompt');
-const send = form.querySelector('button');
+const send = form.querySelector('button[type="submit"]');
 const conversation = document.querySelector('#conversation');
-const companion = document.querySelector('.companion');
 const usageButton = document.querySelector('.art');
 const usageBubble = document.querySelector('#usage-bubble');
+const usageClose = document.querySelector('.usage-close');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let scene = null;
 let ready = false;
@@ -33,8 +33,9 @@ function showUsage(show) {
 }
 
 usageButton.addEventListener('click', () => showUsage(usageBubble.hidden));
-document.addEventListener('click', event => {
-  if (!companion.contains(event.target)) showUsage(false);
+usageClose.addEventListener('click', () => {
+  showUsage(false);
+  usageButton.focus();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !usageBubble.hidden) {

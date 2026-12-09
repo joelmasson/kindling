@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { overlayPosition } from '../dist/overlay-position.js';
+import { overlayPosition, overlayWindowBounds } from '../dist/overlay-position.js';
 
 const size = { width: 160, height: 120 };
 const workArea = { x: 0, y: 34, width: 1710, height: 983 };
+
+test('reserves panel space without shifting the llama, including near the top edge', () => {
+  const position = { x: 300, y: 400 };
+  const bounds = overlayWindowBounds(position, workArea, size, 160);
+  assert.deepEqual(bounds, { x: 300, y: 240, width: 160, height: 280 });
+  assert.equal(bounds.y + bounds.height - size.height, position.y);
+
+  const nearTop = { x: 300, y: 60 };
+  const nearTopBounds = overlayWindowBounds(nearTop, workArea, size, 160);
+  assert.deepEqual(nearTopBounds, { x: 300, y: 34, width: 160, height: 146 });
+  assert.equal(nearTopBounds.y + nearTopBounds.height - size.height, nearTop.y);
+});
 
 test('uses the sidebar offset or the estimated right sidebar divider when chat bounds are missing', () => {
   const sidebar = { x: 1097, y: 102, width: 607, height: 877 };
@@ -36,6 +48,14 @@ test('follows the top edge of the sidebar composer as it grows and shrinks', () 
 test('positions the overlay above the workbench composer when it is the available anchor', () => {
   const composer = { x: 1124, y: 878, width: 560, height: 40 };
   assert.deepEqual(overlayPosition(composer, workArea, size, 'workbench-composer'), { x: 1504, y: 738 });
+});
+
+test('places the Agents llama close to the input upper-right corner', () => {
+  const composer = { x: 1124, y: 878, width: 560, height: 40 };
+  const position = overlayPosition(composer, { ...workArea, width: 2000 }, size, 'agents-composer');
+  assert.deepEqual(position, { x: 1604, y: 754 });
+  assert.equal(position.x + size.width / 2, composer.x + composer.width);
+  assert.equal(position.y + size.height, composer.y - 4);
 });
 
 test('aligns to the window bottom just outside a right sidebar', () => {

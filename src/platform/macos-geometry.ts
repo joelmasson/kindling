@@ -21,6 +21,7 @@ export function watchEditorAnchor(
   let lastSidebar: Rectangle | undefined;
   let composerBottom: number | undefined;
   let lastComposerTop: number | undefined;
+  let lastAgentsComposer: Rectangle | undefined;
 
   lines.on('line', line => {
     let snapshot;
@@ -41,11 +42,13 @@ export function watchEditorAnchor(
       lastSidebar = sidebar;
       composerBottom = undefined;
       lastComposerTop = undefined;
+      if (windowBounds !== previousWindow) lastAgentsComposer = undefined;
     }
     previousWindow = windowBounds;
 
     if (window && agentsWindow) {
-      if (workbenchComposer) onChange(workbenchComposer, 'workbench-composer');
+      if (workbenchComposer) lastAgentsComposer = workbenchComposer;
+      if (lastAgentsComposer) onChange(lastAgentsComposer, 'agents-composer');
       else onChange(window, 'agents-window');
       return;
     }

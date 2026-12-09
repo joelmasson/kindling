@@ -21,6 +21,21 @@ test('hides the current sequence outside VS Code and restores it on return', t =
   assert.deepEqual(seen, ['idle', 'typing', null, 'working', null]);
 });
 
+test('keeps the overlay visible when its own process briefly becomes foreground', () => {
+  const seen = [];
+  const visibility = createOverlayVisibility(true, scene => seen.push(scene));
+
+  visibility.setActivity('idle');
+  visibility.setForegroundApplication('com.microsoft.VSCode');
+  visibility.setForegroundApplication('com.github.Electron', true);
+  assert.deepEqual(seen, ['idle']);
+
+  visibility.setForegroundApplication('com.github.Electron', false);
+  assert.deepEqual(seen, ['idle', null]);
+  visibility.setForegroundApplication('com.github.Electron', true);
+  assert.deepEqual(seen, ['idle', null]);
+});
+
 test('plays startup, typing, working, completion and idle in order', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const seen = [];

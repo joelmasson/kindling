@@ -1,6 +1,21 @@
 export type Rectangle = { x: number; y: number; width: number; height: number };
 
-export type AnchorKind = 'sidebar' | 'right-sidebar' | 'workbench-composer' | 'agents-window' | 'window';
+export type AnchorKind = 'sidebar' | 'right-sidebar' | 'workbench-composer' | 'agents-composer' | 'agents-window' | 'window';
+
+export function overlayWindowBounds(
+  position: { x: number; y: number },
+  workArea: Rectangle,
+  size: { width: number; height: number },
+  panelHeight: number,
+): Rectangle {
+  const spaceAbove = Math.min(panelHeight, Math.max(0, position.y - workArea.y));
+  return {
+    x: position.x,
+    y: position.y - spaceAbove,
+    width: size.width,
+    height: size.height + spaceAbove,
+  };
+}
 
 export function overlayPosition(
   anchor: Rectangle,
@@ -21,6 +36,9 @@ export function overlayPosition(
     y = bottom - size.height;
   } else if (anchorKind === 'workbench-composer') {
     y = anchor.y - size.height - 20;
+  } else if (anchorKind === 'agents-composer') {
+    x = anchor.x + anchor.width - size.width / 2;
+    y = anchor.y - size.height - 4;
   }
   return {
     x: Math.round(Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width))),

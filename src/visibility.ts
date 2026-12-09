@@ -55,7 +55,8 @@ export function createOverlayVisibility(requireSupportedApp: boolean, onChange: 
         play(null);
       }
     },
-    setForegroundApplication(bundleId: string | null) {
+    setForegroundApplication(bundleId: string | null, isOwnProcess = false) {
+      if (isOwnProcess) return;
       supportedAppInForeground = bundleId !== null && supportedApps.has(bundleId);
       update();
     },

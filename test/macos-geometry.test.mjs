@@ -45,6 +45,7 @@ test('keeps the docked composer anchor through scrolling and follows actual inpu
         else if (kind === 'right-sidebar') positions.push([kind, top, anchor]);
         else positions.push([kind, top]);
       });
+
     });
 
     assert.deepEqual(readings, [
@@ -61,9 +62,47 @@ test('keeps the docked composer anchor through scrolling and follows actual inpu
       ['right-sidebar', undefined, { x: 1296, y: 34, width: 414, height: 982 }],
       ['right-sidebar', undefined, { x: 1296, y: 34, width: 414, height: 982 }],
       ['right-sidebar', undefined, { x: 1196, y: 34, width: 514, height: 982 }],
-      ['workbench-composer', undefined],
-      ['agents-window', undefined],
+      ['agents-composer', undefined],
+      ['agents-composer', undefined],
       ['window', undefined],
+    ]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('keeps the Agents input anchor when its bounds temporarily disappear', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'kindling-agents-geometry-'));
+  const helper = join(directory, 'helper');
+  const window = { x: 0, y: 25, width: 1200, height: 900 };
+  const composer = { x: 300, y: 750, width: 600, height: 40 };
+  const resized = { ...window, width: 1100 };
+  const snapshots = [
+    { window, agentsWindow: true, workbenchComposer: composer },
+    { window, agentsWindow: true },
+    { window, agentsWindow: true, workbenchComposer: { ...composer, y: 700 } },
+    { window: resized, agentsWindow: true },
+  ];
+
+  try {
+    await writeFile(helper, "#!/bin/sh\ncat <<'SNAPSHOTS'\n" +
+      snapshots.map(snapshot => JSON.stringify(snapshot)).join('\n') + '\nSNAPSHOTS\n');
+    await chmod(helper, 0o700);
+    const readings = await new Promise(resolve => {
+      const positions = [];
+      watchEditorAnchor(helper, (anchor, kind) => {
+        if (!anchor) resolve(positions);
+        else positions.push([kind, anchor]);
+      });
+    });
+
+    assert.deepEqual(readings, [
+      ['agents-composer', composer],
+      ['agents-composer', composer],
+      ['agents-composer', { ...composer, y: 700 }],
+      ['agents-window', resized],
     ]);
   } finally {
     await rm(directory, { recursive: true, force: true });

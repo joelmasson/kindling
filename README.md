@@ -24,7 +24,7 @@ Run `npm install` and `npm run build:demo`, then publish the contents of `demo-d
 
 The GitHub Pages workflow builds and publishes the demo when changes are pushed to `main`.
 
-Visitors can send a message in a mock agent window and watch the animation while a prewritten response is prepared. Clicking the llama shows the desktop app's usage-unavailable message. The demo uses the same animation transitions as the desktop overlay; it does not connect to coding agents or send messages anywhere. Reduced-motion preferences show a still frame.
+Visitors can send a message in a mock agent window and watch the animation while a prewritten response is prepared. Clicking the llama shows example token usage, not actual usage. The demo uses the same animation transitions as the desktop overlay; it does not connect to coding agents or send messages anywhere. Reduced-motion preferences show a still frame.
 
 ## Experimental macOS positioning
 
